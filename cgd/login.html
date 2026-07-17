@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyoka - Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="card card-login">
+  <h2>Painel Nyoka</h2>
+  <p id="erro" class="erro" hidden>Login inválido</p>
+
+  <form id="formLogin">
+    <label for="usuario">Utilizador</label>
+    <input type="text" id="usuario" name="usuario" required>
+
+    <label for="senha">Password</label>
+    <input type="password" id="senha" name="senha" required>
+
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+if (estaLogado()) {
+  window.location.href = "painel.html";
+}
+
+document.getElementById("formLogin").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const usuario = document.getElementById("usuario").value.trim();
+  const senha = document.getElementById("senha").value;
+  const erro = document.getElementById("erro");
+
+  if (fazerLogin(usuario, senha)) {
+    window.location.href = "painel.html";
+    return;
+  }
+
+  erro.hidden = false;
+});
+</script>
+
+</body>
+</html>

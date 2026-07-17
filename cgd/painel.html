@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Nyoka</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="top">
+  <h1>Painel Administrativo Nyoka</h1>
+  <a href="#" id="btnSair" class="link-sair">Sair</a>
+</div>
+
+<div class="painel-acoes">
+  <input class="pesquisa" id="buscar" placeholder="Pesquisar cliente...">
+  <button type="button" id="btnExportar">Exportar CSV</button>
+  <button type="button" id="btnLimpar" class="btn-perigo">Limpar lista</button>
+</div>
+
+<div class="tabela-wrapper">
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Apelido</th>
+        <th>NIF</th>
+        <th>Email</th>
+        <th>Telemóvel</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody id="corpoTabela"></tbody>
+  </table>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/storage.js"></script>
+<script>
+if (!estaLogado()) {
+  window.location.href = "login.html";
+}
+
+const corpoTabela = document.getElementById("corpoTabela");
+
+function renderTabela(clientes) {
+  corpoTabela.innerHTML = "";
+
+  if (clientes.length === 0) {
+    corpoTabela.innerHTML = `
+      <tr>
+        <td colspan="6" class="vazio">Nenhuma informação recebida ainda.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  clientes.forEach(function (cliente) {
+    const linha = document.createElement("tr");
+    linha.innerHTML = `
+      <td>${escaparHtml(cliente.nome)}</td>
+      <td>${escaparHtml(cliente.apelido)}</td>
+      <td>${escaparHtml(cliente.nif)}</td>
+      <td>${escaparHtml(cliente.email)}</td>
+      <td>${escaparHtml(cliente.telemovel)}</td>
+      <td>${escaparHtml(cliente.data)}</td>
+    `;
+    corpoTabela.appendChild(linha);
+  });
+}
+
+function escaparHtml(texto) {
+  const div = document.createElement("div");
+  div.textContent = texto || "";
+  return div.innerHTML;
+}
+
+let clientes = listarClientes();
+renderTabela(clientes);
+
+document.getElementById("buscar").addEventListener("input", function () {
+  const filtro = this.value.toLowerCase();
+  const filtrados = clientes.filter(function (cliente) {
+    const texto = [
+      cliente.nome,
+      cliente.apelido,
+      cliente.nif,
+      cliente.email,
+      cliente.telemovel,
+      cliente.data
+    ].join(" ").toLowerCase();
+
+    return texto.includes(filtro);
+  });
+
+  renderTabela(filtrados);
+});
+
+document.getElementById("btnExportar").addEventListener("click", function () {
+  exportarCSV(clientes);
+});
+
+document.getElementById("btnLimpar").addEventListener("click", function () {
+  const confirmar = confirm("Tem certeza que deseja apagar todos os clientes? Esta ação não pode ser desfeita.");
+
+  if (!confirmar) {
+    return;
+  }
+
+  limparClientes();
+  clientes = [];
+  document.getElementById("buscar").value = "";
+  renderTabela(clientes);
+});
+
+document.getElementById("btnSair").addEventListener("click", function (e) {
+  e.preventDefault();
+  fazerLogout();
+  window.location.href = "login.html";
+});
+</script>
+
+</body>
+</html>
